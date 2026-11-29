@@ -497,4 +497,29 @@ use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 
 		}
 
+		/**
+		 * getRefundStatusForPayment function
+		 *
+		 * @param BigDecimal $amount
+		 * @param BigDecimal $refunded_amount
+		 * @return integer
+		 */
+		public static function getRefundStatusForPayment(BigDecimal $amount, BigDecimal $refunded_amount) : int {
+
+			$zero = BigDecimal::of(0);
+
+			$refund_status = RefundStatus::NONE->value;
+
+			if($refunded_amount->isGreaterThan($zero)){
+				if($refunded_amount->isLessThan($amount)){
+					$refund_status = RefundStatus::PARTIALLY_REFUNDED->value;
+				}else if($refunded_amount->isEqualTo($amount)){
+					$refund_status = RefundStatus::REFUNDED->value;
+				}
+			}
+
+			return $refund_status;
+
+		}
+
 	}

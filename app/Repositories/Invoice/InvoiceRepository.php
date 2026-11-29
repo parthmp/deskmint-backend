@@ -897,8 +897,12 @@ class InvoiceRepository{
 
 			$refund_cases = [];
 			$applied_cases = [];
+			$refund_status_cases = [];
+
 			$refund_bindings = [];
 			$applied_bindings = [];
+			$refund_status_bindings = [];
+			
 			$ids = [];
 
 			foreach($chunk as $row){
@@ -910,20 +914,27 @@ class InvoiceRepository{
 				$applied_bindings[] = (int) $row['payment_id'];
 				$applied_bindings[] = (string) $row['applied_refund_amount'];
 
+				$refund_status_cases[] = 'WHEN ? THEN ?';
+				$refund_status_bindings[] = (int) $row['payment_id'];
+				$refund_status_bindings[] = (int) $row['refund_status'];
+
 				$ids[] = (int) $row['payment_id'];
 			}
 
 			$refund_case_sql = implode(' ', $refund_cases);
 			$applied_case_sql = implode(' ', $applied_cases);
+			$refund_status_case_sql = implode(' ', $refund_status_cases);
+
 			$placeholders = implode(',', array_fill(0, count($ids), '?'));
 
 			// bindings order: refunded_amount CASE, applied_amount_refund CASE, ids
-			$bindings = array_merge($refund_bindings, $applied_bindings, $ids);
+			$bindings = array_merge($refund_bindings, $applied_bindings, $refund_status_bindings, $ids);
 
 			DB::update(
 				"UPDATE payments
 				SET refunded_amount = CASE id {$refund_case_sql} END,
-				applied_amount_refund = CASE id {$applied_case_sql} END
+				applied_amount_refund = CASE id {$applied_case_sql} END,
+				refund_status = CASE id {$refund_status_case_sql} END
 				WHERE id IN ({$placeholders})",
 				$bindings
 			);

@@ -2,6 +2,7 @@
 
 namespace App\Services\Payment;
 
+use App\Enums\Refunds\RefundStatus;
 use App\Exceptions\PaymentException;
 use App\Helpers\Sanitize;
 use App\Jobs\GenerateInvoiceSnapshotJob;
@@ -114,6 +115,11 @@ class PaymentService {
 						PaymentStatus::PARTIALLY_APPLIED->value		=>	PaymentStatus::PARTIALLY_APPLIED->label(),
 						PaymentStatus::APPLIED->value				=>	PaymentStatus::APPLIED->label()
 					],
+					'payments.refund_status' => [
+						RefundStatus::NONE->value						=>	RefundStatus::NONE->label(),
+						RefundStatus::PARTIALLY_REFUNDED->value			=>	RefundStatus::PARTIALLY_REFUNDED->label(),
+						RefundStatus::REFUNDED->value					=>	RefundStatus::REFUNDED->label(),
+					],
 					'transactions.payment_gateway' => $gateways,
 				],
 				'ui'	=>	[
@@ -135,6 +141,26 @@ class PaymentService {
 							'highlight'	=>	'success',
 							'text'		=>	PaymentStatus::APPLIED->label(),
 							'value'		=>	PaymentStatus::APPLIED->value
+						]
+					],
+					'refund_status'	=>	[
+						[
+							'type'		=>	'label',
+							'highlight'	=>	'info',
+							'text'		=>	RefundStatus::NONE->label(),
+							'value'		=>	RefundStatus::NONE->value
+						],
+						[
+							'type'		=>	'label',
+							'highlight'	=>	'error',
+							'text'		=>	RefundStatus::PARTIALLY_REFUNDED->label(),
+							'value'		=>	RefundStatus::PARTIALLY_REFUNDED->value
+						],
+						[
+							'type'		=>	'label',
+							'highlight'	=>	'error',
+							'text'		=>	RefundStatus::REFUNDED->label(),
+							'value'		=>	RefundStatus::REFUNDED->value
 						]
 					],
 					'payment_gateway' =>	[

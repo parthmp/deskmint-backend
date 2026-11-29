@@ -226,7 +226,7 @@ class InvoiceRefundService {
 
 		if($type === 'payment'){
 			$payment_ids = array_column($pc_rows, $id_column_text);
-			$payments = $this->invoice_repository->fetchPaymentByIds($company_id, $payment_ids, ['id', 'unapplied_amount_refund']);
+			$payments = $this->invoice_repository->fetchPaymentByIds($company_id, $payment_ids, ['id', 'unapplied_amount_refund', 'amount', 'refunded_amount']);
 		}
 		
 
@@ -235,24 +235,28 @@ class InvoiceRefundService {
 			$temp_amount = $pc_row['amount'];
 			$applied_refund_amount = $pc_row['amount'];
 
+			$refund_status = RefundStatus::NONE->value;
+
 			if($type === 'payment'){
 				foreach($payments as $payment){
 					if((int) $payment->id === (int) $pc_row[$id_column_text]){
 						$already_refunded = BigDecimal::of($payment->unapplied_amount_refund);
 						$temp_amount = $temp_amount->plus($already_refunded);
+						$refund_status = General::getRefundStatusForPayment(BigDecimal::of($payment['amount']) , $temp_amount);
 					}
 				}
 			}
 
 			$final_rows[] = [
 				'amount'				=>	$temp_amount->toScale(2, RoundingMode::HalfUp)->__toString(),
+				'refund_status'			=>	$refund_status,
 				$id_column_text			=>	$pc_row[$id_column_text],
 				'applied_refund_amount' => 	$applied_refund_amount->toScale(2, RoundingMode::HalfUp)->__toString()
 			];
 		}
 
 		$pc_rows = null;
-
+		
 		return $final_rows;
 
 	}
