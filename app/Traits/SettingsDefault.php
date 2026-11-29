@@ -783,20 +783,32 @@ PAYMENT URL BELOW
 		 * @return array
 		 */
 		public function getDefaultPaymentRequestsEmailContentSettings() : array {
-			return ['email_content_payment_request'	=>	trim('def Hello {$client_first_name} {$client_last_name},
+			return ['email_content_payment_request'	=>	trim('Hello {$client_first_name} {$client_last_name},
 Amount {$unpaid_balance} is requested, please make payment.
 
 [{online-payment-start}]
 PAYMENT URL BELOW
 {$payment_url}
 [{online-payment-end}]'),
-'email_content_reminder_payment_request'	=>	trim('def Hello {$client_first_name} {$client_last_name},
+'email_content_reminder_payment_request'	=>	trim('Hello {$client_first_name} {$client_last_name},
 Amount {$unpaid_balance} is requested, please make payment.
 
 [{online-payment-start}]
 PAYMENT URL BELOW
 {$payment_url}
 [{online-payment-end}]')];
+		}
+
+		/**
+		 * getDefaultEmaileRefundsSettings function
+		 *
+		 * @return array
+		 */
+		public function getDefaultEmaileRefundsSettings() : array {
+			return ['email_content_invoice_refund'	=>	trim('Hello {$client_first_name} {$client_last_name},
+A refund has been issued against {$invoice_number} for {$refunded_amount}'),
+'email_content_payment_refund'	=>	trim('Hello {$client_first_name} {$client_last_name},
+A refund has been issued against a payment of {$payment_total} for {$refunded_amount}')];
 		}
 
 		

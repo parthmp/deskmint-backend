@@ -13,6 +13,7 @@ use App\Http\Controllers\CountriesController;
 use App\Http\Controllers\CreditsController;
 use App\Http\Controllers\CurrenciesControlller;
 use App\Http\Controllers\EmailSettingsContentController;
+use App\Http\Controllers\EmailSettingsRefundsController;
 use App\Http\Controllers\EmailSettingsRemindersController;
 use App\Http\Controllers\EmailSettingsSMTPController;
 use App\Http\Controllers\FieldTypesController;
@@ -214,6 +215,10 @@ Route::middleware(['throttle:600,1', 'auth:sanctum', ValidateDeviceAndTokens::cl
 
 	Route::get('manage-email-settings-smtp', [EmailSettingsSMTPController::class, 'show']);
 	Route::post('manage-email-settings-smtp', [EmailSettingsSMTPController::class, 'upsert']);
+
+	Route::get('manage-email-settings-refunds', [EmailSettingsRefundsController::class, 'show']);
+	Route::post('manage-email-settings-refunds', [EmailSettingsRefundsController::class, 'upsert']);
+
 
 
 	Route::get('manage-payments-settings', [PaymentSettingsController::class, 'show']);

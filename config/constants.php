@@ -27,6 +27,8 @@
 
 	if(!defined('ESC_EMAIL_SMTP_TYPE')) define('ESC_EMAIL_SMTP_TYPE', 'email_smtp');
 
+	if(!defined('ESC_EMAIL_REFUNDS')) define('ESC_EMAIL_REFUNDS', 'email_refunds');
+
 	if(!defined('PAYMENTS_PAYPAL_TYPE')) define('PAYMENTS_PAYPAL_TYPE', 'payments_paypal');
 
 	if(!defined('PAYMENTS_STRIPE_TYPE')) define('PAYMENTS_STRIPE_TYPE', 'payments_stripe');

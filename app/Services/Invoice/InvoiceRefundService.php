@@ -781,7 +781,7 @@ class InvoiceRefundService {
 		];
 		
 		
-		DB::transaction(function() use ($company_id, $invoice_id, $online_payments, &$committed) {
+		DB::transaction(function() use ($company_id, $invoice_id, $online_payments, &$committed){
 			
 			$this->processRefunds($company_id, $online_payments, 'payment');
 			$this->insertRefundLogs($company_id, $invoice_id, $online_payments);
@@ -789,7 +789,7 @@ class InvoiceRefundService {
 			$payment_ids = array_column($online_payments, 'payment_id');
 			$this->updateTransactionsForRefunds($company_id, $payment_ids);
 
-			DB::afterCommit(function () use (&$committed) {
+			DB::afterCommit(function () use (&$committed){
 				$committed['online'] = true;
 			});
 
@@ -797,7 +797,7 @@ class InvoiceRefundService {
 
 
 		//proceed to refund for offline payments.
-		DB::transaction(function() use ($company_id, $invoice_id, $data, &$committed)  {
+		DB::transaction(function() use ($company_id, $invoice_id, $data, &$committed){
 
 			$credits = $data['credits'];
 			$offline_payments = $data['payments_offline'];
@@ -810,7 +810,7 @@ class InvoiceRefundService {
 			
 			$this->updateInvoiceRefundAmount($company_id, [$invoice_id]);
 			
-			DB::afterCommit(function () use (&$committed) {
+			DB::afterCommit(function () use (&$committed){
 				$committed['offline'] = true;
 			});
 

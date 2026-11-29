@@ -72,4 +72,26 @@ class Settings {
 
 	}
 
+	/**
+	 * EmailSettingsRefunds function
+	 *
+	 * @return array
+	 */
+	public function EmailSettingsRefunds() : array {
+
+		$data = $this->filter(ESC_EMAIL_REFUNDS);
+		logger('data');
+		logger($data);
+		if(!$data){
+			return $this->getDefaultEmaileRefundsSettings();
+		}
+
+		return $data;
+
+	}
+
+	public function upsert(string $type, array $data) : bool {
+		return $this->db->upsert($this->company_id, $type, $data);
+	}
+
 }
