@@ -656,8 +656,9 @@ class InvoiceController extends Controller{
 
 			$refund_entries = (array) $request->input('refund_entries');
 			$full_refund = (bool) $request->input('refund_full');
+			$send_email = (bool) $request->input('send_email');
 
-			$this->invoice_service->issueRefunds($company_id, $invoice_id, $full_refund, $refund_entries);
+			$this->invoice_service->issueRefunds($company_id, $invoice_id, $full_refund, $refund_entries, $send_email);
 
 
 		// }catch(InvoiceException $e){

@@ -627,12 +627,14 @@ class InvoiceService{
 	 * issueRefunds function
 	 *
 	 * @param integer $company_id
+	 * @param integer $invoice_id
 	 * @param boolean $full_refund
 	 * @param array $refund_entries
+	 * @param boolean $send_email
 	 * @return void
 	 */
-	public function issueRefunds(int $company_id, int $invoice_id, bool $full_refund, array $refund_entries) : void {
-		$this->invoice_refund_service->issueRefunds($company_id, $invoice_id, $full_refund, $refund_entries);
+	public function issueRefunds(int $company_id, int $invoice_id, bool $full_refund, array $refund_entries, bool $send_email) : void {
+		$this->invoice_refund_service->issueRefunds($company_id, $invoice_id, $full_refund, $refund_entries, null, $send_email);
 	}
 
 }

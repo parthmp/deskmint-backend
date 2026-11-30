@@ -80,8 +80,7 @@ class Settings {
 	public function EmailSettingsRefunds() : array {
 
 		$data = $this->filter(ESC_EMAIL_REFUNDS);
-		logger('data');
-		logger($data);
+		
 		if(!$data){
 			return $this->getDefaultEmaileRefundsSettings();
 		}

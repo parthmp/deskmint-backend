@@ -33,7 +33,7 @@ class EmailSettingsRefundsController extends Controller{
 		$company_id = Sanitize::input($request->input('company_id'));
 
 		try{
-			logger('outside');
+			
 			if($this->email_settings_refund_service->upsert((int) $company_id, $request->all())){
 				return response(['message' => 'Saved successfully', 'validity' => 'saved_success'], 200);
 			}

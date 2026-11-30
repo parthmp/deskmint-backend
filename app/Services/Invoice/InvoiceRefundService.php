@@ -708,7 +708,7 @@ class InvoiceRefundService {
 	 * @param array|null $webhook_data
 	 * @return void
 	 */
-	public function issueRefunds(int $company_id, int $invoice_id, bool $full_refund, array $refund_entries, ?array $webhook_data = null) : void {
+	public function issueRefunds(int $company_id, int $invoice_id, bool $full_refund, array $refund_entries, ?array $webhook_data = null, bool $send_email = false) : void {
 		
 		/**
 		 * amount
@@ -825,6 +825,8 @@ class InvoiceRefundService {
 		foreach($paypal_refund_logs_uuids as $temp_uuid){
 			FetchPayPalRefundArn::dispatch($temp_uuid)->delay(now()->addHours(48));
 		}
+
+		
 
 		logger($errors);
 
