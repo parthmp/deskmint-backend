@@ -67,6 +67,7 @@ class InvoiceRepository{
 		$full_name = $data['full_name'];
 		$client_company = $data['client_company'];
 		$currency_id = $data['currency_id'];
+		$smart_credit_notes = (bool) $data['smart_credit_notes'];
 
 		$rows = $data['rows'];
 		
@@ -107,6 +108,7 @@ class InvoiceRepository{
 		$invoice->tax_amount = $global_tax_amount;
 		$invoice->balance_due = $global_total;
 		$invoice->total = $global_total;
+		$invoice->smart_credit_notes = $smart_credit_notes ? 1 : 0;
 		$invoice->invoice_terms = $invoice_terms;
 		// $invoice->send_email = $send_email;
 		if($send_email && (int) $invoice_id === 0){

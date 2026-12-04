@@ -150,6 +150,7 @@ class InsertInvoice {
 				'tax_amount'						=>	$entry['tax_amount'],
 				'balance_due'						=>	$balance_due,
 				'total'								=>	$entry['total'],
+				'smart_credit_notes'				=>	(int) $entry['smart_credit_notes'],
 				'refunded_amount'					=>	0,
 				'status'							=>	$status,
 				'is_archived'						=>	0,
@@ -170,7 +171,7 @@ class InsertInvoice {
 				'updated_at'						=>	now()
 			];
 		}
-
+		
 		$res = $this->db->insertMultipleInvoices($invoices);		
 		return $res;
 

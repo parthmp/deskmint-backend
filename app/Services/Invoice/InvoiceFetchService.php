@@ -191,9 +191,27 @@ class InvoiceFetchService{
 						RefundStatus::PARTIALLY_REFUNDED->value		=>	RefundStatus::PARTIALLY_REFUNDED->label(),
 						RefundStatus::REFUNDED->value				=>	RefundStatus::REFUNDED->label(),
 					],
+					'invoices.smart_credit_notes' => [
+						0	=>	'Disabled',
+						1	=>	'Enabled'
+					],
 					'invoices.payment_gateway' => $gateways
 				],
 				'ui'	=>	[
+					'smart_credit_notes'	=>	[
+						[
+							'type'			=>	'label',
+							'highlight'		=>	'error',
+							'text'			=>	'Disabled',
+							'value'			=>	0,
+						],
+						[
+							'type'			=>	'label',
+							'highlight'		=>	'success',
+							'text'			=>	'Enabled',
+							'value'			=>	1,
+						]
+					],
 					'discount_type'	=>	[
 						[
 							'type'			=>	'label',

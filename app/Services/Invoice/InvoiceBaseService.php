@@ -201,6 +201,13 @@ class InvoiceBaseService{
 			}
 		}
 
+		$smart_credit_notes = true;
+		if($request->filled('settings.enable_smart_credit_notes')){
+			if(!(bool) $request->input('settings.enable_smart_credit_notes')){
+				$smart_credit_notes = false;
+			}
+		}
+
 		$payment_gateway = Sanitize::input($request->input('settings.payment_gateway'));
 		$product_rows = $this->filterValidProductRows($request->input('data.product_rows'), $company_id);
 
@@ -253,6 +260,7 @@ class InvoiceBaseService{
 			'global_subtotal'					=>	$global_subtotal,
 			'global_tax_amount'					=>	$global_tax_amount,
 			'global_total'						=>	$global_total,
+			'smart_credit_notes'					=>	$smart_credit_notes,
 			'invoice_terms'						=>	$invoice_terms,
 			'send_email'						=>	$send_email,
 			'payment_gateway'					=>	$payment_gateway,

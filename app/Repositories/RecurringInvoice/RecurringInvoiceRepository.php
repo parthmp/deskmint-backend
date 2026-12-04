@@ -99,6 +99,7 @@ class RecurringInvoiceRepository {
 		$recurring_invoice->frequency = $data['frequency'];
 		$recurring_invoice->custom_frequency_days = $data['custom_frequency_days'];
 		$recurring_invoice->mark_paid_automatically = $data['mark_paid_automatically'];
+		$recurring_invoice->smart_credit_notes = $data['smart_credit_notes'];
 		$recurring_invoice->timezone = $data['timezone'];
 		$recurring_invoice->send_invoice_email = $data['send_invoice_email'];
 		$recurring_invoice->next_invoice_on = $data['next_invoice_on'];

@@ -192,6 +192,7 @@ class RecurringInvoiceService {
 		$timezone = (string) Sanitize::input($request->input('timezone'));
 
 		$send_email_for_invoice = (bool) $request->input('settings.send_email_for_invoice');
+		$smart_credit_notes = ((bool) $request->input('settings.smart_credit_notes')) ? 1 : 0;
 		
 		
 		if($send_email_for_invoice){
@@ -199,6 +200,8 @@ class RecurringInvoiceService {
 		}else{
 			$send_email_for_invoice = 0;
 		}
+
+		
 		$status = RecurringInvoiceStatus::DRAFT->value;
 		
 		if($send_email){
@@ -252,6 +255,7 @@ class RecurringInvoiceService {
 			'frequency'					=>	$frequency,
 			'custom_frequency_days'		=>	$custom_frequency_days,
 			'mark_paid_automatically'	=>	$mark_invoices_paid,
+			'smart_credit_notes'		=>	$smart_credit_notes,
 			'timezone'					=>	$timezone,
 			'send_invoice_email'		=>	$send_email_for_invoice,
 			'next_invoice_on'			=>	$next_invoice_on,
@@ -536,9 +540,27 @@ class RecurringInvoiceService {
 						Frequencies::YEARLY->value			=>	Frequencies::YEARLY->label(),
 						Frequencies::CUSTOM->value			=>	Frequencies::CUSTOM->label(),
 					],
+					'recurring_invoices.smart_credit_notes' => [
+						0	=>	'Disabled',
+						1	=>	'Enabled'
+					],
 					'recurring_invoices.payment_gateway' => $gateways
 				],
 				'ui'	=>	[
+					'smart_credit_notes'	=>	[
+						[
+							'type'			=>	'label',
+							'highlight'		=>	'error',
+							'text'			=>	'Disabled',
+							'value'			=>	0,
+						],
+						[
+							'type'			=>	'label',
+							'highlight'		=>	'success',
+							'text'			=>	'Enabled',
+							'value'			=>	1,
+						]
+					],
 					'mark_paid_automatically'	=>	[
 						[
 							'type'			=>	'label',
