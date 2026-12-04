@@ -33,7 +33,7 @@ class InvoiceSettingsProductColumnsController extends Controller{
 
 		$settings_arranged_fields = new ArrangedFields($this->getProductColumnFields(), $data);
 
-		return $settings_arranged_fields->saveOrUpdate(AdditionalProductColumnsField::class, 'invoice_items',  ['product_id' => 'Item']);
+		return $settings_arranged_fields->saveOrUpdate(AdditionalProductColumnsField::class, 'invoice_items',  ['product_id' => 'Item', 'unit_price' => 'Unit cost', 'quantity' => 'Quantity', 'line_total' => 'Line total']);
 
 	}
 }
