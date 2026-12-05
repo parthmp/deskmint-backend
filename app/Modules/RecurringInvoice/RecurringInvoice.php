@@ -66,6 +66,10 @@ class RecurringInvoice {
 	 */
 	public function executeActions(bool $send_email, bool $generate_invoice) : void {
 
+		if(Redis::exists(INVOICE_CHAIN_RUNNING)) {
+			return;
+		}
+
 		//fetch everything at once and chain jobs here.
 		if(empty($this->recurring_invoice_ids) || !isset($this->company_id)){
 			throw new RecurringInvoiceModuleException('Invalid data provided', 'invalid_data_recurring_invoice_module', (int) config('global.error_code'));

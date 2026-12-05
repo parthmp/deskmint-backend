@@ -35,11 +35,28 @@ class CreateInvoicesFromRecurringInvoices extends Command
 		
 		$gen_number = (int) config('global.recurring_invoice_batch_number');
 
-		$ids = ModelsRecurringInvoice::where([['payment_gateway', '=', PaymentGateway::NONE->value], ['next_invoice_on', '<', now()], ['status', '=', RecurringInvoiceStatus::ACTIVE->value]])->orderBy('id', 'desc')->limit($gen_number)->get()->pluck('id')->toArray();
-		
+		$company_id = ModelsRecurringInvoice::where([
+            ['payment_gateway', '=', PaymentGateway::NONE->value],
+            ['next_invoice_on', '<', now()],
+            ['status', '=', RecurringInvoiceStatus::ACTIVE->value],
+        ])->orderBy('next_invoice_on', 'asc')->value('company_id');
+
+		if(!$company_id){
+        	return;
+		}
+
+		$ids = ModelsRecurringInvoice::where([
+            ['company_id', '=', $company_id],
+            ['payment_gateway', '=', PaymentGateway::NONE->value],
+            ['next_invoice_on', '<', now()],
+            ['status', '=', RecurringInvoiceStatus::ACTIVE->value],
+        ])->orderBy('next_invoice_on', 'asc')->limit($gen_number)->pluck('id')->all();
+
 		if(!empty($ids)){
+			
 			$recurring_invoice = app(RecurringInvoice::class);
-			$recurring_invoice->setCompanyId(1)->setRecurringInvoiceIds($ids)->executeActions(false, true);
+			$recurring_invoice->setCompanyId((int) $company_id)->setRecurringInvoiceIds((array) $ids)->executeActions(false, true);
+			
 		}
 
     }

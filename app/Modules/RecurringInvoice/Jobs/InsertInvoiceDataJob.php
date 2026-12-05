@@ -2,6 +2,7 @@
 
 namespace App\Modules\RecurringInvoice\Jobs;
 
+use App\Modules\CreditNotes\Jobs\NormalizeItemsJob;
 use App\Modules\RecurringInvoice\Actions\ManageActions;
 use App\Modules\RecurringInvoice\DB\DB;
 use Exception;
@@ -89,8 +90,14 @@ class InsertInvoiceDataJob implements ShouldQueue {
 						->getInserted();
 
 				FacadeDB::afterCommit(function() use ($inserted){
+					
 					$invoice_ids = array_column($inserted, 'id');
+
+					//normalize items for credit notes
+					NormalizeItemsJob::dispatch((int) $this->company_id, $invoice_ids);
+
 					Redis::setex($this->batch_id, 10800, json_encode($invoice_ids));
+
 				});
 
 			});

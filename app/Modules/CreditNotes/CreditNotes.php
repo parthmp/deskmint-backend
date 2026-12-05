@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Modules\CreditNotesGenerator;
+namespace App\Modules\CreditNotes;
 
-class CreditNotesGenerator {
+class CreditNotes {
 
 	private array $refund_log_ids = [];
 	private array $snapshot = [];

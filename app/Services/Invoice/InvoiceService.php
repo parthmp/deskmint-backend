@@ -7,6 +7,7 @@ use App\Helpers\General;
 use App\Jobs\GenerateInvoiceSnapshotJob;
 use App\Models\Invoice;
 use App\Modules\ApplyUnapply\Common\Traits\ApplyUnapplyCommon;
+use App\Modules\CreditNotes\Jobs\NormalizeItemsJob;
 use App\Modules\DataTable\Requests\DataTableRequest;
 use App\Modules\InvoiceGeneration\InvoiceDBOperations;
 use App\Modules\InvoiceGeneration\InvoiceEmailContent;
@@ -127,7 +128,14 @@ class InvoiceService{
 	 * @return integer
 	 */
 	public function save(Request $request, int $company_id, int $invoice_id = 0) : int {
-		return $this->invoice_save_service->save($request, $company_id, $invoice_id);
+		
+		$invoice_id = $this->invoice_save_service->save($request, $company_id, $invoice_id);
+
+		//normalize items for credit notes
+		NormalizeItemsJob::dispatch((int) $company_id, [$invoice_id]);
+
+		return $invoice_id;
+
 	}
 
 	/**
