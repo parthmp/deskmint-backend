@@ -5,7 +5,6 @@ namespace App\Modules\CreditNotes\Actions;
 use App\Exceptions\CreditNoteException;
 use App\Modules\CreditNotes\DB\DB;
 use App\Modules\CreditNotes\Enums\ColumnType;
-use \Illuminate\Support\Str;
 
 class NormalizeItems {
 

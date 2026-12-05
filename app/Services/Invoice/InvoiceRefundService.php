@@ -706,9 +706,11 @@ class InvoiceRefundService {
 	 * @param boolean $full_refund
 	 * @param array $refund_entries
 	 * @param array|null $webhook_data
+	 * @param boolean $send_email
+	 * @param boolean $make_api_calls
 	 * @return void
 	 */
-	public function issueRefunds(int $company_id, int $invoice_id, bool $full_refund, array $refund_entries, ?array $webhook_data = null, bool $send_email = false) : void {
+	public function issueRefunds(int $company_id, int $invoice_id, bool $full_refund, array $refund_entries, ?array $webhook_data = null, bool $send_email = false, bool $make_api_calls = true) : void {
 		
 		/**
 		 * amount
@@ -739,23 +741,27 @@ class InvoiceRefundService {
 
 				if((int) $temp_online_payment['payment_gateway'] === PaymentGateway::STRIPE->value){
 					
-					$response = $payment->stripe()->refund((string) $temp_online_payment['refund_token'], (string) $temp_online_payment['original_amount'], (int) $temp_online_payment['ledger_id']);
-					
+					if($make_api_calls){
+						$response = $payment->stripe()->refund((string) $temp_online_payment['refund_token'], (string) $temp_online_payment['original_amount'], (int) $temp_online_payment['ledger_id']);
+					}
 					$temp_online_payment['gateway_refund_id'] = $response['refund_data']->id ?? null;
 						
 
 				}else if((int) $temp_online_payment['payment_gateway'] === PaymentGateway::PAYPAL->value){
 					
-					$response = $payment->paypal((string) $temp_online_payment['currency_code'])->refund((string) $temp_online_payment['refund_token'], (string) $temp_online_payment['original_amount'], (int) $temp_online_payment['ledger_id']);
+					if($make_api_calls){
+						$response = $payment->paypal((string) $temp_online_payment['currency_code'])->refund((string) $temp_online_payment['refund_token'], (string) $temp_online_payment['original_amount'], (int) $temp_online_payment['ledger_id']);
+					}
+					
 					
 					$temp_online_payment['gateway_refund_id'] = $response['refund_data']['id'] ?? null;
 
 						
 				}
 
-				if($response['refund_data'] !== null && $response['success']){
+				if(($response['refund_data'] !== null && $response['success']) || ($make_api_calls === false)){
 					
-					$temp_online_payment['gateway_refund_id'] = $response['refund_data']['id'];
+					$temp_online_payment['gateway_refund_id'] = $response['refund_data']['id'] ?? null;
 					$online_payments[] = $temp_online_payment;
 
 					if((int) $temp_online_payment['payment_gateway'] === PaymentGateway::PAYPAL->value){
