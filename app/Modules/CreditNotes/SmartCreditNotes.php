@@ -39,6 +39,8 @@ class SmartCreditNotes {
 
 		$pool = $this->pool_creator->setCompanyId($this->company_id)->setRefundLogIds($this->refund_log_ids)->create()->get();
 
+		
+
 		logger($pool);
 
 		return $this;

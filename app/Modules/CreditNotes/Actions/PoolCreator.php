@@ -98,20 +98,23 @@ class PoolCreator {
 		$invoice_id = $data[0]['invoice_id'];
 		$currency_id = $data[0]['currency_id'];
 
+		$invoice = $this->db->fetchInvoice((int) $this->company_id, (int) $invoice_id, ['id', 'total']);
+
 		$pool = [
 			'company_id' 		=> $this->company_id,
 			'invoice_id' 		=> $invoice_id,
-			'amount'			=> BigDecimal::of(0),
+			'total_amount' 		=> $invoice->total,
+			'refunded_amount'	=> BigDecimal::of(0),
 			'currency_id'		=> $currency_id,
 			'refund_log_ids'	=> $this->refund_log_ids
 		];
 
 		//now sum it up!
 		foreach($data as $row){
-			$pool['amount'] = $pool['amount']->plus(BigDecimal::of($row['amount']));
+			$pool['refunded_amount'] = $pool['refunded_amount']->plus(BigDecimal::of($row['amount']));
 		}
 
-		$pool['amount'] = $pool['amount']->toScale(2, RoundingMode::HalfUp)->__toString();
+		$pool['refunded_amount'] = $pool['refunded_amount']->toScale(2, RoundingMode::HalfUp)->__toString();
 
 		$this->pool = $pool;
 

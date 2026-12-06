@@ -46,4 +46,28 @@ class DB {
 		return RefundLog::select(...$selects)->where([['company_id', '=', $company_id], ['payment_id', '<>', null], ['invoice_id', '<>', null], ['credit_id', '=', null]])->whereIn('id', $refund_log_ids)->get();
 	}
 
+	/**
+	 * fetchCreditNoteItems function
+	 *
+	 * @param integer $company_id
+	 * @param integer $invoice_id
+	 * @param array $selects
+	 * @return Collection|null
+	 */
+	public function fetchCreditNoteItems(int $company_id, int $invoice_id, array $selects = ['*']) : ?Collection {
+		return CreditNoteItem::select(...$selects)->where([['company_id', '=', $company_id], ['invoice_id', '=', $invoice_id]])->orderBy('id', 'asc')->get();
+	}
+
+	/**
+	 * fetchInvoice function
+	 *
+	 * @param integer $company_id
+	 * @param integer $invoice_id
+	 * @param array $selects
+	 * @return Invoice
+	 */
+	public function fetchInvoice(int $company_id, int $invoice_id, array $selects = ['*']) : Invoice {
+		return Invoice::select(...$selects)->where([['company_id', '=', $company_id], ['id', '=', $invoice_id]])->first();
+	}
+
 }
