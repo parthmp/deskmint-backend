@@ -4,10 +4,8 @@ namespace App\Modules\CreditNotes;
 
 class CreditNotes {
 
-	private array $refund_log_ids = [];
-	private array $snapshot = [];
-	private array $prod_row_settings = [];
-
+	private ?array $refund_log_ids = null;
+	private int $company_id;
 	/**
 	 * setRefundLogIds function
 	 *
@@ -20,15 +18,17 @@ class CreditNotes {
 	}
 
 	/**
-	 * setData function
+	 * setCompanyId function
 	 *
-	 * @param array $data
+	 * @param integer $company_id
 	 * @return self
 	 */
-	// public function setData(array $snapshot, array $prod_rows_data) : self {
-	// 	$this->data = $data;
-	// 	return $this;
-	// }
+	public function setCompanyId(int $company_id) : self {
+		$this->company_id = $company_id;
+		return $this;
+	}
+
+	
 
 
 

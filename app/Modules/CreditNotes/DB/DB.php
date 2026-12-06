@@ -4,6 +4,7 @@ namespace App\Modules\CreditNotes\DB;
 
 use App\Models\CreditNoteItem;
 use App\Models\Invoice;
+use App\Models\RefundLog;
 use Illuminate\Database\Eloquent\Collection;
 
 class DB {
@@ -31,6 +32,18 @@ class DB {
 		$invoice_ids = array_column($rows, 'invoice_id');
 		CreditNoteItem::whereIn('invoice_id', $invoice_ids)->delete();
 		return CreditNoteItem::insert($rows);
+	}
+
+	/**
+	 * fetchRefundLogRows function
+	 *
+	 * @param integer $company_id
+	 * @param array $refund_log_ids
+	 * @param array $selects
+	 * @return Collection|null
+	 */
+	public function fetchRefundLogRows(int $company_id, array $refund_log_ids, array $selects = ['*']) : ?Collection {
+		return RefundLog::select(...$selects)->where([['company_id', '=', $company_id], ['payment_id', '<>', null], ['invoice_id', '<>', null], ['credit_id', '=', null]])->whereIn('id', $refund_log_ids)->get();
 	}
 
 }

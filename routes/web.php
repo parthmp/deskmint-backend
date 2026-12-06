@@ -2,14 +2,14 @@
 
 use App\Http\Controllers\GatewayController;
 use App\Modules\CreditNotes\Actions\NormalizeItems;
+use App\Modules\CreditNotes\SmartCreditNotes;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
 	
-	$ni = app(NormalizeItems::class);
-	dd($ni->setCompanyId(1)->setInvoiceIds([145, 146, 151, 156])->normalize()->insert());
-	//dd($ni->setCompanyId(1)->setInvoiceIds([151])->normalize());
-	
+	$smart_notes = app(SmartCreditNotes::class);	
+	$smart_notes->setCompanyId(1)->setRefundLogIds([249, 250, 251, 252])->generate();
+
 	return 'welcome';
 });
 
