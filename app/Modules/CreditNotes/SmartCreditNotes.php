@@ -3,6 +3,7 @@
 namespace App\Modules\CreditNotes;
 
 use App\Modules\CreditNotes\Actions\PoolCreator;
+use App\Modules\CreditNotes\Actions\ProRataCreator;
 
 class SmartCreditNotes {
 
@@ -10,7 +11,8 @@ class SmartCreditNotes {
 	private int $company_id;
 
 	public function __construct(
-		private PoolCreator $pool_creator
+		private PoolCreator $pool_creator,
+		private ProRataCreator $pro_rata_creator
 	){}
 
 	/**
@@ -39,9 +41,9 @@ class SmartCreditNotes {
 
 		$pool = $this->pool_creator->setCompanyId($this->company_id)->setRefundLogIds($this->refund_log_ids)->create()->get();
 
-		
+		$this->pro_rata_creator->setPool($pool)->create();
 
-		logger($pool);
+		//logger($pool);
 
 		return $this;
 
