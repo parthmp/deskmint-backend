@@ -132,11 +132,11 @@ class Renderer {
 
 			$client_details_html .= '<p class="'.strtolower(str_ireplace('#', 'number', str_ireplace(' ', '_', $field['text']))).'">';
 
-			//if(strtolower($field['text']) === 'phone' || strtolower($field['text']) === 'gst/tax #' || strtolower($field['text']) === 'website'){
+			if(strtolower($field['text']) === 'phone' || strtolower($field['text']) === 'gst/tax #' || strtolower($field['text']) === 'website'){
 				$client_details_html .= $field['text'].' : '.$field['value'];
-			//}else{
-			//	$client_details_html .= ' '.$field['value'];
-			//}
+			}else{
+				$client_details_html .= ' '.$field['value'];
+			}
 
 			$client_details_html .= '</p>';
 			
@@ -161,11 +161,16 @@ class Renderer {
 
 			$company_details_html .= '<p class="'.strtolower(str_ireplace('#', 'number', str_ireplace(' ', '_', $field['text']))).'">';
 
-			//if(strtolower($field['text']) === 'phone' || strtolower($field['text']) === 'GST - VAT number'){
+			if(strtolower($field['text']) === 'phone'){
 				$company_details_html .= $field['text'].' : '.$field['value'];
-			// }else{
-			// 	$company_details_html .= ' '.$field['value'];
-			// }
+			}else{
+				if(str_contains(strtolower($field['text']), strtolower('gst')) || str_contains(strtolower($field['text']), strtolower('vat'))){
+					$company_details_html .= 'GST/VAT: '.$field['value'];
+				}else{
+					$company_details_html .= ' '.$field['value'];
+				}
+				
+			}
 
 			$company_details_html .= '</p>';
 

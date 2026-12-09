@@ -55,5 +55,6 @@
 
 
 	if(!defined('INVOICES_DISK')) define('INVOICES_DISK', 'invoices_storage');
+	if(!defined('CREDIT_NOTES_DISK')) define('CREDIT_NOTES_DISK', 'credit_notes_storage');
 
 	if(!defined('INVOICE_CHAIN_RUNNING')) define('INVOICE_CHAIN_RUNNING', 'invoice_chain_running');

@@ -134,6 +134,7 @@ class CreditNoteSnapshotGenerator {
 
 		$credit_note_number = $this->getCreditNoteNumber($last_credit_note);
 
+		$this->credit_note_snapshot['meta']['company_id'] = $this->snapshot['meta']['company_id'];
 		$this->credit_note_snapshot['meta']['template'] = $this->snapshot['general']['template'];
 		$this->credit_note_snapshot['meta']['timezone'] = $this->snapshot['meta']['timezone'];
 		$this->credit_note_snapshot['meta']['logo_size'] = $this->snapshot['general']['logo_size'];

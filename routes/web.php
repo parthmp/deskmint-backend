@@ -9,7 +9,7 @@ Route::get('/', function () {
 	
 	$smart_notes = app(SmartCreditNotes::class);	
 	//$smart_notes->setCompanyId(1)->setRefundLogIds([249, 250, 251, 252])->generate();
-	$smart_notes->setCompanyId(1)->setRefundLogIds([279])->generate();
+	return $smart_notes->setCompanyId(1)->setRefundLogIds([281])->generate();
 
 	return 'welcome';
 });

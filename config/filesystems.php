@@ -61,6 +61,13 @@ return [
 			'throw' => false,
 		],
 
+		CREDIT_NOTES_DISK => [
+			'driver' => 'local',
+			'root' => storage_path('app/private/credit_notes'),
+			'visibility' => 'private',
+			'throw' => false,
+		],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

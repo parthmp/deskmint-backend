@@ -90,16 +90,10 @@ class ItemsTransformer {
 				}
 			}
 
-			$unit_price = 0;
-
 			foreach($item['item']['item_row_json'] as $ele){
 
 				if((int) $ele['type'] === ColumnType::TAX->value){
 					$tax_amount = $tax_amount->plus(BigDecimal::of($ele['tax_amount']));
-				}
-
-				if((int) $ele['type'] === ColumnType::PRICE->value){
-					$unit_price = $ele['value'];
 				}
 
 				if((int) $ele['type'] === ColumnType::QUANTITY->value){
@@ -148,7 +142,7 @@ class ItemsTransformer {
 				}
 
 				if((int) $ele['type'] === ColumnType::DESCRIPTION->value){
-					$row_value = 'Refund: '.$row_value.' (originally : '.$original_qty.' x '.$unit_price.')';
+					$row_value = 'Refund: '.$row_value.' (original qty : '.$original_qty.')';
 				}
 				
 
