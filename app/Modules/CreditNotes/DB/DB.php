@@ -2,8 +2,10 @@
 
 namespace App\Modules\CreditNotes\DB;
 
+use App\Models\CreditNote;
 use App\Models\CreditNoteItem;
 use App\Models\Invoice;
+use App\Models\InvoiceSnapshot;
 use App\Models\RefundLog;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -68,6 +70,38 @@ class DB {
 	 */
 	public function fetchInvoice(int $company_id, int $invoice_id, array $selects = ['*']) : Invoice {
 		return Invoice::select(...$selects)->where([['company_id', '=', $company_id], ['id', '=', $invoice_id]])->first();
+	}
+
+	/**
+	 * fetchInvoiceWithCurrency function
+	 *
+	 * @param integer $company_id
+	 * @param integer $invoice_id
+	 * @param array $selects
+	 * @return Invoice
+	 */
+	public function fetchInvoiceWithCurrency(int $company_id, int $invoice_id, array $selects = ['*']) : Invoice {
+		return Invoice::select(...$selects)->where([['company_id', '=', $company_id], ['id', '=', $invoice_id]])->with('currency')->first();
+	}
+
+	/**
+	 * fetchInvoiceSnapshot function
+	 *
+	 * @param integer $invoice_id
+	 * @return InvoiceSnapshot
+	 */
+	public function fetchInvoiceSnapshot(int $invoice_id) : InvoiceSnapshot {
+		return InvoiceSnapshot::select('snapshot')->where('invoice_id', '=', $invoice_id)->first();
+	}
+
+	/**
+	 * getLastCreditNote function
+	 *
+	 * @param integer $company_id
+	 * @return CreditNote|null
+	 */
+	public function getLastCreditNote(int $company_id) : ?CreditNote {
+		return CreditNote::where('company_id', '=', $company_id)->orderBy('id', 'desc')->first();
 	}
 
 }

@@ -162,7 +162,7 @@ class ItemsTransformer {
 
 
 
-				$temp['rows'][] = $row_value;
+				$temp['elements'][] = $row_value;
 
 			}
 
