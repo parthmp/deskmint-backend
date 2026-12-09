@@ -135,6 +135,8 @@ class CreditNoteSnapshotGenerator {
 		$credit_note_number = $this->getCreditNoteNumber($last_credit_note);
 
 		$this->credit_note_snapshot['meta']['template'] = $this->snapshot['general']['template'];
+		$this->credit_note_snapshot['meta']['timezone'] = $this->snapshot['meta']['timezone'];
+		$this->credit_note_snapshot['meta']['logo_size'] = $this->snapshot['general']['logo_size'];
 		$this->credit_note_snapshot['meta']['credit_note_number'] = $credit_note_number;
 		$this->credit_note_snapshot['logo'] = $this->snapshot['logo'];
 		$this->credit_note_snapshot['items'] = $this->items;
@@ -159,7 +161,7 @@ class CreditNoteSnapshotGenerator {
 		$this->credit_note_snapshot['client'] = $this->snapshot['client'];
 		$this->credit_note_snapshot['company'] = $this->snapshot['company'];
 
-		$today = now()->setTimezone((string) $this->snapshot['meta']['timezone']);
+		$today = now(); //keep in utc
 
 		$this->credit_note_snapshot['credit_note_details'] = [
 			'credit_note_number'	=>	$credit_note_number,

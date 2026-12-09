@@ -60,19 +60,17 @@ class SmartCreditNotes {
 		logger('transformed_items');
 		logger($transformed_items);
 
-		//$obj = $this->renderer->setInvoiceId((int) $pool['invoice_id'])->setCompanyId((int) $pool['company_id'])->setItems($transformed_items)->render();
-
-		// $html = $obj->getHtml();
-		// $credit_note_snapshot = $obj->getCreditNoteSnapshot();
-
+		
 		$credit_note_snapshot = $this->credit_note_snapshot_generator->setInvoiceId((int) $pool['invoice_id'])->setCompanyId((int) $pool['company_id'])->setItems($transformed_items)->generate()->get();
-
-
-		// logger('html');
-		// logger($html);
-
 		logger('credit_note_snapshot');
 		logger($credit_note_snapshot);
+
+		$html = $this->renderer->setCreditNoteSnapshot($credit_note_snapshot)->render()->getHtml();
+
+		logger('html');
+		logger($html);
+
+		
 
 		return $this;
 
