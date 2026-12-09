@@ -3,6 +3,7 @@
 namespace App\Modules\CreditNotes\Actions;
 
 use App\Modules\CreditNotes\DB\DB;
+use App\Modules\CreditNotes\Enums\ColumnType;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,87 +37,44 @@ class ProRataCreator {
 		return $this->items;
 	}
 
+	/**
+	 * calculateTax function
+	 *
+	 * @param string $amount
+	 * @param array $item_row
+	 * @return array
+	 */
+	private function calculateTax(string $amount, array $item_row): array {
 
-	
-	// private function getPercentagesForItems(string $total, Collection $items): array {
+		$divisor = BigDecimal::of('100');
 
-	// 	$total_bd = BigDecimal::of($total);
-	// 	$hundred  = BigDecimal::of('100');
+		foreach($item_row as $ele){
+			if((int) $ele['type'] === ColumnType::TAX->value){
+				$divisor = $divisor->plus((string) $ele['value']);
+			}
+		}
 
-	// 	// 1. Raw percentages
-	// 	$raw = [];
-	// 	foreach($items as $item){
+		foreach($item_row as &$ele){
+			if((int) $ele['type'] === ColumnType::TAX->value){
+				$ele['tax_amount'] = (string) BigDecimal::of($amount)->multipliedBy((string) $ele['value'])->dividedBy($divisor, 2, RoundingMode::HalfUp);
+			}
+		}
 
-	// 		$perc = BigDecimal::of((string) $item->original_amount)->multipliedBy($hundred)->dividedBy($total_bd, 10, RoundingMode::Down);
+		unset($ele);
 
-	// 		$temp_raw = [
-	// 			'item' 	=> $item,
-	// 			'perc'	=> $perc
-	// 		];
+		return $item_row;
 
-	// 		$raw[] = $temp_raw;
-			
-	// 	}
-
-	// 	// 2. Floor + remainder
-	// 	$floored = [];
-	// 	$sortable = [];
-	// 	foreach($raw as $key => $raw_ele){
-	// 		$floored_ele = $raw_ele['perc']->toScale(2, RoundingMode::Down);
-			
-	// 		$temp_floored = [
-	// 			'perc'		=>	$floored_ele,
-	// 			'item'		=>	$raw_ele['item']
-	// 		];
-
-	// 		$floored[$key] = $temp_floored;
-
-	// 		$sortable[$key] = (float) $raw_ele['perc']->minus($floored_ele)->__toString(); // plain scalar for sorting
-	// 	}
-
-	// 	// 3. Shortfall in whole pennies
-	// 	$sum = BigDecimal::of('0');
-	// 	foreach($floored as $floored_ele){
-	// 		$sum = $sum->plus($floored_ele['perc']);
-	// 	}
-
-	// 	$shortfall = $hundred->minus($sum);
-	// 	$pennies = (int) $shortfall->multipliedBy('100')->toScale(0, RoundingMode::HalfUp)->__toString();
-
-	// 	if($pennies < 0 || $pennies > (int) $items->count()){
-	// 		throw new \LogicException("Unexpected shortfall: {$shortfall} ({$pennies} pennies)");
-	// 	}
-
-	// 	// 4. Allocate pennies to largest remainders
-	// 	arsort($sortable);
-	// 	foreach(array_keys($sortable) as $idx){
-			
-	// 		if($pennies <= 0){
-	// 			break;
-	// 		}
-
-	// 		$floored[$idx]['perc'] = $floored[$idx]['perc']->plus(BigDecimal::of('0.01'));
-	// 		$pennies--;
-
-	// 	}
-
-	// 	// 5. Format
-	// 	$out = [];
-	// 	foreach($floored as $floored_ele){
-	// 		$floored_ele['perc'] = $floored_ele['perc']->toScale(2, RoundingMode::HalfUp)->__toString();
-	// 		$floored_ele['item']->toArray();
-	// 		$out[] = $floored_ele;
-	// 	}
-
-	// 	return $out;
-
-	// }
+	}
 
 
-
+	/**
+	 * create function
+	 *
+	 * @return self
+	 */
 	public function create() : self {
 
-		$items = $this->db->fetchCreditNoteItems((int) $this->pool['company_id'], (int) $this->pool['invoice_id'], ['id', 'original_amount', 'reduced_amount', 'invoice_id']);
+		$items = $this->db->fetchCreditNoteItems((int) $this->pool['company_id'], (int) $this->pool['invoice_id'], ['id', 'original_amount', 'reduced_amount', 'invoice_id', 'item_row_json']);
 
 		/**
 		 * how it works.
@@ -146,7 +104,7 @@ class ProRataCreator {
 		foreach($items as $item){
 			$total = $total->plus((string) $item->reduced_amount);
 		}
-
+		
 		if($refunded->isGreaterThan($total) || $total->isZero()){
 			throw new \LogicException('Refund exceeds remaining amount');
 		}
@@ -185,27 +143,20 @@ class ProRataCreator {
 		}
 
 		foreach($out as $key => $row){
+
 			$reduced_amount = BigDecimal::of($out[$key]['item']['reduced_amount']);
 			$reduced_amount = $reduced_amount->minus($row['amount']);
+
 			$out[$key]['amount'] = (string) $row['amount']->toScale(2);
 			$out[$key]['item']['reduced_amount'] = (string) $reduced_amount->toScale(2);
+			$out[$key]['item']['item_row_json'] = json_decode($out[$key]['item']['item_row_json'], true);
+
+			$out[$key]['item']['item_row_json'] = $this->calculateTax((string) $out[$key]['amount'], $out[$key]['item']['item_row_json']);
+
 		}
 
 		$this->items = $out;
-		logger($out);
-		return $this;
-
-	}
-
-	/**
-	 * transform function
-	 *
-	 * @return self
-	 */
-	public function transform() : self {
-
 		
-
 		return $this;
 
 	}

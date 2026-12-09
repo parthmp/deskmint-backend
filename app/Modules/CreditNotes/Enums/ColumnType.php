@@ -10,6 +10,7 @@ enum ColumnType : int {
     case QUANTITY = 4;
     case TAX = 5;
     case TOTAL = 6;
+    case DESCRIPTION = 7;
 
 	/**
 	 * label function
@@ -19,6 +20,7 @@ enum ColumnType : int {
     public function label() : string {
         return match($this) {
             self::TEXT 			=> 'Text',
+            self::DESCRIPTION 	=> 'Description',
             self::DISCOUNT 		=> 'Discount',
             self::PRICE 		=> 'Price',
             self::QUANTITY 		=> 'Quantity',

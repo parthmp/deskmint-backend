@@ -2,6 +2,7 @@
 
 namespace App\Modules\CreditNotes;
 
+use App\Modules\CreditNotes\Actions\ItemsTransformer;
 use App\Modules\CreditNotes\Actions\PoolCreator;
 use App\Modules\CreditNotes\Actions\ProRataCreator;
 
@@ -12,7 +13,8 @@ class SmartCreditNotes {
 
 	public function __construct(
 		private PoolCreator $pool_creator,
-		private ProRataCreator $pro_rata_creator
+		private ProRataCreator $pro_rata_creator,
+		private ItemsTransformer $items_transformer
 	){}
 
 	/**
@@ -41,7 +43,18 @@ class SmartCreditNotes {
 
 		$pool = $this->pool_creator->setCompanyId($this->company_id)->setRefundLogIds($this->refund_log_ids)->create()->get();
 
-		$this->pro_rata_creator->setPool($pool)->create();
+		logger('pool');
+		logger($pool);
+
+		$items = $this->pro_rata_creator->setPool($pool)->create()->getCalculatedItems();
+
+		logger('items');
+		logger($items);
+
+		$transformed_items = $this->items_transformer->setItems($items)->transform()->getTransformed();
+
+		logger('transformed_items');
+		logger($transformed_items);
 
 		//logger($pool);
 

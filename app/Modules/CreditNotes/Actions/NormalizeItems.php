@@ -74,11 +74,11 @@ class NormalizeItems {
 		}
 
 		$mapped = $settings_snapshot['mapped'][0] ?? null;
-
+		
 		if($mapped){
 			return match($mapped){
 				'product_id'	=>	ColumnType::TEXT->value,
-				'description'	=>	ColumnType::TEXT->value,
+				'description'	=>	ColumnType::DESCRIPTION->value,
 				'unit_price'	=>	ColumnType::PRICE->value,
 				'quantity'		=>	ColumnType::QUANTITY->value,
 				'discount'		=>	ColumnType::DISCOUNT->value,
