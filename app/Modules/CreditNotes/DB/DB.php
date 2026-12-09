@@ -101,7 +101,7 @@ class DB {
 	 * @return CreditNote|null
 	 */
 	public function getLastCreditNote(int $company_id) : ?CreditNote {
-		return CreditNote::where('company_id', '=', $company_id)->orderBy('id', 'desc')->first();
+		return CreditNote::where('company_id', '=', $company_id)->orderBy('per_company_inc', 'desc')->first();
 	}
 
 }

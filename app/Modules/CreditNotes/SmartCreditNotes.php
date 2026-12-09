@@ -2,6 +2,7 @@
 
 namespace App\Modules\CreditNotes;
 
+use App\Modules\CreditNotes\Actions\CreditNoteSnapshotGenerator;
 use App\Modules\CreditNotes\Actions\ItemsTransformer;
 use App\Modules\CreditNotes\Actions\PoolCreator;
 use App\Modules\CreditNotes\Actions\ProRataCreator;
@@ -16,7 +17,8 @@ class SmartCreditNotes {
 		private PoolCreator $pool_creator,
 		private ProRataCreator $pro_rata_creator,
 		private ItemsTransformer $items_transformer,
-		private Renderer $renderer
+		private Renderer $renderer,
+		private CreditNoteSnapshotGenerator $credit_note_snapshot_generator
 	){}
 
 	/**
@@ -45,23 +47,32 @@ class SmartCreditNotes {
 
 		$pool = $this->pool_creator->setCompanyId($this->company_id)->setRefundLogIds($this->refund_log_ids)->create()->get();
 
-		logger('pool');
-		logger($pool);
+		// logger('pool');
+		// logger($pool);
 
 		$items = $this->pro_rata_creator->setPool($pool)->create()->getCalculatedItems();
 
-		logger('items');
-		logger($items);
+		// logger('items');
+		// logger($items);
 
 		$transformed_items = $this->items_transformer->setItems($items)->transform(true)->getTransformed();
 
 		logger('transformed_items');
 		logger($transformed_items);
 
-		$html = $this->renderer->setInvoiceId((int) $pool['invoice_id'])->setCompanyId((int) $pool['company_id'])->setItems($transformed_items)->render()->getHtml();
+		//$obj = $this->renderer->setInvoiceId((int) $pool['invoice_id'])->setCompanyId((int) $pool['company_id'])->setItems($transformed_items)->render();
 
-		logger('html');
-		logger($html);
+		// $html = $obj->getHtml();
+		// $credit_note_snapshot = $obj->getCreditNoteSnapshot();
+
+		$credit_note_snapshot = $this->credit_note_snapshot_generator->setInvoiceId((int) $pool['invoice_id'])->setCompanyId((int) $pool['company_id'])->setItems($transformed_items)->generate()->get();
+
+
+		// logger('html');
+		// logger($html);
+
+		logger('credit_note_snapshot');
+		logger($credit_note_snapshot);
 
 		return $this;
 

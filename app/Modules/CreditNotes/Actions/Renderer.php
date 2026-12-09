@@ -21,6 +21,15 @@ class Renderer {
 	private string $html = '';
 	private ?array $items = null;
 	private Invoice $invoice;
+	private array $credit_note_snapshot = [
+		'logo_storage_path' 	=> '',
+		'items'					=>	[],
+		'settings'				=>	[],
+		'client'				=>	[],
+		'company'				=>	[],
+		'credit_note_details'	=>	[],
+		'totals'				=>	[],
+	];
 	
 	public function __construct(
 		private DB $db
@@ -66,6 +75,7 @@ class Renderer {
 	 */
 	public function setItems(array $items) : self {
 		$this->items = $items;
+		$this->credit_note_snapshot['items'] = $items;
 		return $this;
 	}
 
@@ -128,6 +138,8 @@ class Renderer {
 			$encoded = base64_encode(file_get_contents($storage_path));
 			$mime = mime_content_type($storage_path);
 			$logo = '<img width="'.$this->snapshot['general']['logo_size'].'" src="data:'.$mime.';base64, '.$encoded.'">';
+
+			$this->credit_note_snapshot['logo_storage_path'] = $storage_path;
 			
 			$this->html = str_ireplace('{{$render_logo}}', $logo, $this->html);
 			
@@ -154,6 +166,11 @@ class Renderer {
 
 		$secondary = $this->snapshot['general']['secondary_color'];
 
+		$this->credit_note_snapshot['settings']['theme'] = [
+			'primary'	=>	$primary,
+			'secondary'	=>	$secondary,
+		];
+
 		$this->html = str_ireplace('{{$render_primary_color}}', $primary, $this->html);
 		$this->html = str_ireplace('{{$render_secondary_color}}', $secondary, $this->html);
 
@@ -171,6 +188,11 @@ class Renderer {
 			
 		$font_inc = $font + 2;
 
+		$this->credit_note_snapshot['settings']['fonts'] = [
+			'font_size'		=>	$font.'px',
+			'font_size_inc'	=>	$font_inc.'px'
+		];
+
 		$this->html = str_ireplace('{{$render_font_size}}', $font.'px', $this->html);
 		$this->html = str_ireplace('{{$render_font_size_inc}}', $font_inc.'px', $this->html);
 
@@ -185,6 +207,8 @@ class Renderer {
 	private function renderClientDetails() : self {
 
 		$client_details_html = '';
+
+		$this->credit_note_snapshot['client'] = $this->snapshot['client'];
 
 		foreach($this->snapshot['client'] as $field){
 
@@ -214,6 +238,8 @@ class Renderer {
 	private function renderCompanyDetails() : self {
 
 		$company_details_html = '';
+
+		$this->credit_note_snapshot['company'] = $this->snapshot['company'];
 
 		foreach($this->snapshot['company'] as $field){
 
@@ -249,11 +275,13 @@ class Renderer {
 			return $prefix.'1';
 		}
 
-		$id = (int) $credit_note->id;
+		$inc = (int) $credit_note->per_company_inc;
 
-		$id++;
+		$inc++;
 
-		return $prefix.$id;
+		$this->credit_note_snapshot['credit_note_details']['per_company_inc'] = $inc;
+
+		return $prefix.$inc;
 	}
 
 	/**
@@ -269,12 +297,20 @@ class Renderer {
 
 		$credit_note_number = $this->getCreditNoteNumber($last_credit_note);
 
-		$today = now()->setTimezone((string) $this->snapshot['meta']['timezone'])->format('d-M-Y');
+		$today = now()->setTimezone((string) $this->snapshot['meta']['timezone']);
 
 		$credit_note_details .= '<p class="invoice_number">Credit note #: '.$credit_note_number.'</p>';
 		$credit_note_details .= '<p class="invoice_number">Ref invoice #: '.$this->invoice->invoice_number.'</p>';
-		$credit_note_details .= '<p class="date">Date: '.$today.'</p>';
+		$credit_note_details .= '<p class="date">Date: '.$today->format('d-M-Y').'</p>';
 		$credit_note_details .= '<p class="date">Total: '.$this->items['totals']['total'].' '.$this->invoice->currency->code.'</p>';
+
+		$this->credit_note_snapshot['credit_note_details'] = [
+			'credit_note_number'	=>	$credit_note_number,
+			'ref_invoice_number'	=>	$this->invoice->invoice_number,
+			'date'					=>	$today->format('Y-m-d H:i:s'),
+			'total'					=>	$this->items['totals']['total'],
+			'currency_code'			=>	$this->invoice->currency->code,
+		];
 
 		$this->html = str_ireplace('{{$render_invoice_details}}', $credit_note_details, $this->html);
 
@@ -336,10 +372,26 @@ class Renderer {
 		$this->html = str_ireplace('{{$render_footer}}', '', $this->html);
 		$this->html = str_ireplace('Status : {{$invoice_status}}', '', $this->html);
 
+		$this->credit_note_snapshot['totals'] = $this->items['totals'];
+
 		return $this;
 
 	}
 
+	/**
+	 * getCreditNoteSnapshot function
+	 *
+	 * @return array
+	 */
+	public function getCreditNoteSnapshot() : array {
+		return $this->credit_note_snapshot;
+	}
+
+	/**
+	 * render function
+	 *
+	 * @return self
+	 */
 	public function render() : self {
 
 		if(!$this->items){
@@ -347,6 +399,10 @@ class Renderer {
 		}
 
 		$this->invoice = $this->fetchInvoice();
+
+		$this->credit_note_snapshot['credit_note_details']['invoice_id'] = $this->invoice->id;
+		$this->credit_note_snapshot['credit_note_details']['company_id'] = $this->company_id;
+		$this->credit_note_snapshot['credit_note_details']['currency_id'] = $this->invoice->currency_id;
 		
 		$this->snapshot()->fetchTemplateContents()->modifyThemeColors()->modifyFontSize()->renderLogo()->renderClientDetails()->renderCompanyDetails()->rendeCreditNoteDetails()->renderItemRows()->renderTotals();
 
