@@ -51,7 +51,7 @@ class SmartCreditNotes {
 		logger('items');
 		logger($items);
 
-		$transformed_items = $this->items_transformer->setItems($items)->transform()->getTransformed();
+		$transformed_items = $this->items_transformer->setItems($items)->transform(true)->getTransformed();
 
 		logger('transformed_items');
 		logger($transformed_items);
